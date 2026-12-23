@@ -47,7 +47,7 @@ if [ "$ok" = "1" ]; then
   gsettings set org.gnome.system.proxy.https port 7890
   gsettings set org.gnome.system.proxy.socks host '127.0.0.1'
   gsettings set org.gnome.system.proxy.socks port 7890
-  gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16']"
+  gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','*.10086.cn']"
 else
   # 首轮不通 → 后台持续补设（约10分钟），节点一旦连通自动设上系统代理
   nohup bash "$HOME/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &

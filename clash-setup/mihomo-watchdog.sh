@@ -36,7 +36,7 @@ set_proxy_manual() {
   gsettings set org.gnome.system.proxy.https port 7890
   gsettings set org.gnome.system.proxy.socks host '127.0.0.1'
   gsettings set org.gnome.system.proxy.socks port 7890
-  gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16']"
+  gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','*.10086.cn']"
 }
 
 node_ok() {
@@ -122,6 +122,9 @@ proxy_ok() {
     [ "$(gsettings get org.gnome.system.proxy.$k host 2>/dev/null)" = "'127.0.0.1'" ] || return 1
     [ "$(gsettings get org.gnome.system.proxy.$k port 2>/dev/null)" = "7890" ] || return 1
   done
+  # 湛卢/移动云域名必须在直连例外里，否则图形应用(Electron)会把 API 请求送进 mihomo，
+  # 其 fake-ip/DoH 解析不稳时会出现 DNS 超时 + 会话反复重连（2026-12-21）
+  gsettings get org.gnome.system.proxy ignore-hosts 2>/dev/null | grep -q '10086.cn' || return 1
   return 0
 }
 

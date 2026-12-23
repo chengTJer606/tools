@@ -49,7 +49,7 @@ if pgrep -x mihomo >/dev/null 2>&1; then
         bash "$HOME/clash-setup/ensure-proxy.sh" 9>&-
         echo "✅ 已补设系统代理 127.0.0.1:7890"
       else
-        echo "⚠️ 节点暂不通，已转入后台持续补设（看门狗每分钟也会兜底）"
+        echo "⚠️ 节点暂不通，已转入后台持续补设（看门狗每 30 秒也会兜底）"
         nohup bash "$HOME/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
       fi
     else
@@ -103,15 +103,15 @@ if pgrep -x mihomo >/dev/null 2>&1 && ss -tln "sport = :9090" 2>/dev/null | grep
     gsettings set org.gnome.system.proxy.https port 7890
     gsettings set org.gnome.system.proxy.socks host '127.0.0.1'
     gsettings set org.gnome.system.proxy.socks port 7890
-    gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16']"
+    gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','*.10086.cn']"
     echo "✅ 系统代理已设为 127.0.0.1:7890（节点通，浏览器/微信/QQ 自动走代理）"
   else
     echo "⚠️ 节点暂不通，已转入后台持续检测（约10分钟），连通后自动补设系统代理"
-    echo "   另有看门狗每分钟自动巡检兜底，无需反复点启动"
+    echo "   另有看门狗每 30 秒自动巡检兜底，无需反复点启动"
     nohup bash "$HOME/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
   fi
-  echo "面板: 控制面板 → 7 打开 Web 面板（http://127.0.0.1:9090/ui）"
-  echo "停止: 控制面板 → 4 停止（自动恢复直连）"
+  echo "面板: 控制面板「2 代理管理 → 6 打开 Web 控制面板」（http://127.0.0.1:9090/ui/）"
+  echo "停止: 控制面板「2 代理管理 → 3 停止」（自动恢复直连）"
 else
   echo "❌ mihomo 启动失败，最近日志："
   tail -5 "$LOG" 2>/dev/null

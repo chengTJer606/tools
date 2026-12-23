@@ -251,6 +251,6 @@ if [ "$STOPPED" = "1" ]; then
 else
   echo "  ✅ 代理实测连通（google generate_204 = 204）"
 fi
-echo "✅ 完成。控制面板 → 7 打开 Web 面板选节点"
-echo "查看用量: 控制面板 → 6，或 bash ~/clash-setup/sub-info.sh"
+echo "✅ 完成。控制面板「2 代理管理 → 6 打开 Web 控制面板」选节点"
+echo "查看用量: 控制面板「2 代理管理 → 5 查看订阅用量」，或 bash ~/clash-setup/sub-info.sh"
 echo "管理订阅名称: 编辑 ~/clash-setup/subs.list"

@@ -43,8 +43,9 @@ status_text() {
   local d; d=$(curl -s --max-time 6 -o /dev/null -w '%{http_code}' https://www.baidu.com 2>/dev/null)
   [ "$d" = "200" ] && out+=$'\n'"直连通道      : ✅ 通 (百度 200)" \
                   || out+=$'\n'"直连通道      : ❌ 不通 (code=$d)——系统 DNS 或网络问题"
-  local dns; dns=$(resolvectl status wlan0 2>/dev/null | grep -m1 "Current DNS" | awk '{print $NF}')
-  out+=$'\n'"系统 DNS      : ${dns:-未知}（主 223.5.5.5 / 备 119.29.29.29 / Fallback）"
+  local dev; dev=$(ip route 2>/dev/null | awk '/^default/{print $5; exit}')
+  local dns; dns=$(resolvectl status "${dev:-wlan0}" 2>/dev/null | grep -m1 "Current DNS" | awk '{print $NF}')
+  out+=$'\n'"系统 DNS      : ${dns:-未读取到（接口 ${dev:-wlan0}(兜底)）}（主 223.5.5.5 / 备 119.29.29.29 / Fallback）"
   if pgrep -x mihomo >/dev/null 2>&1; then
     local node; node=$(curl -s --max-time 4 -H "Authorization: Bearer $(cat "$DIR/api.secret" 2>/dev/null)" http://127.0.0.1:9090/proxies/自动选择 2>/dev/null | /usr/bin/python3 -c "import json,sys
 try: print(json.load(sys.stdin)['now'])
@@ -65,10 +66,10 @@ except Exception: print('读取失败')" 2>/dev/null)
 do_status()   { clear; echo "═══════════ 状态总览 ═══════════"; status_text; log_h "查看状态总览" "$(snapshot)"; echo; pause; }
 do_start()    { clear; echo "═══════════ 启动 mihomo ═══════════"; log_h "执行启动 start-mihomo.sh"; bash "$DIR/start-mihomo.sh"; log_h "启动结束" "$(snapshot)"; pause; }
 do_stop()     { clear; echo "═══════════ 停止 mihomo（恢复直连） ═══════════"; log_h "执行停止 stop-mihomo.sh"; bash "$DIR/stop-mihomo.sh"; log_h "停止结束" "$(snapshot)"; pause; }
-do_restart()  { clear; echo "═══════════ 重启 mihomo ═══════════"; log_h "执行重启（自动确认）"; printf 'y\n' | bash "$DIR/start-mihomo.sh"; log_h "重启结束" "$(snapshot)"; pause; }
+do_restart()  { clear; echo "═══════════ 重启 mihomo ═══════════"; log_h "执行重启（自动确认）"; printf 'y\n' | env -u DISPLAY bash "$DIR/start-mihomo.sh"; log_h "重启结束" "$(snapshot)"; pause; }
 do_update()   { clear; echo "═══════════ 更新订阅 ═══════════"; log_h "执行更新订阅 update-sub.sh"; bash "$DIR/update-sub.sh"; log_h "更新订阅结束" "$(snapshot)"; pause; }
 do_usage()    { clear; echo "═══════════ 订阅用量 ═══════════"; log_h "查看订阅用量"; bash "$DIR/sub-info.sh"; pause; }
-do_web()      { log_h "打开 Web 控制面板"; bash "$DIR/open-panel.sh" >/dev/null 2>&1; log_h "Web面板启动" "$(snapshot)"; }
+do_web()      { log_h "打开 Web 控制面板"; bash "$DIR/open-panel.sh" >/dev/null 2>&1 || echo "⚠️ open-panel.sh 执行失败（Web 面板未打开）"; log_h "Web面板启动" "$(snapshot)"; }
 do_logs()     { clear; echo "═══════════ 最近 100 行日志（$LOG） ═══════════"; tail -100 "$LOG" 2>/dev/null | cut -c1-160; log_h "查看最近日志"; pause; }
 do_follow()   { clear; echo "═══════════ 实时日志（Ctrl-C 退出跟踪） ═══════════"; log_h "实时跟踪日志（Ctrl-C 退出）" "$(snapshot)"; tail -f "$LOG" 2>/dev/null | cut -c1-160; clear; }
 do_netlog()   { clear; echo "═══════════ 网络事件日志（自动DNS适配记录，最近50条） ═══════════"

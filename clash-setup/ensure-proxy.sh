@@ -12,7 +12,7 @@ set_proxy_manual() {
   gsettings set org.gnome.system.proxy.https port 7890
   gsettings set org.gnome.system.proxy.socks host '127.0.0.1'
   gsettings set org.gnome.system.proxy.socks port 7890
-  gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16']"
+  gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','*.10086.cn']"
 }
 
 STOPMARK="$HOME/.config/mihomo/.user-stopped"

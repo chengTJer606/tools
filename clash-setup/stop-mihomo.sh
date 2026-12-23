@@ -12,6 +12,10 @@ touch "$STOPMARK"
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/mihomo-control.lock"
 flock -w 30 9 || { echo "⚠️ 另一个启停操作正在进行（停止意图已记录，看门狗已静默），请稍后重试"; exit 1; }
 
+# 锁外 touch 存在与持锁方（如 start 清标记）的竞态：极端时序下标记被清走 → 停止意图丢失
+# 拿锁成功后补一次 touch，确保终态恒为「进程停止 + 标记在」
+touch "$STOPMARK"
+
 # PID文件方式（先校验该PID确实是mihomo，防PID复用时误杀无关进程）
 if [ -f "$PIDF" ]; then
   pid=$(cat "$PIDF" 2>/dev/null)
