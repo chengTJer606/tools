@@ -5,14 +5,14 @@
 SCRIPT="$1"
 [ -z "$SCRIPT" ] && { echo "用法: run-in-terminal.sh <脚本名>"; read -rp "按回车关闭"; exit 1; }
 
-if [ ! -f "$HOME/clash-setup/$SCRIPT" ]; then
-  echo "❌ 脚本不存在: $HOME/clash-setup/$SCRIPT"
-  echo "   请检查 clash-setup 目录是否完整（软链: $(readlink -f "$HOME/clash-setup" 2>/dev/null)）"
+if [ ! -f "/data/cheng/tools/clash-setup/$SCRIPT" ]; then
+  echo "❌ 脚本不存在: /data/cheng/tools/clash-setup/$SCRIPT"
+  echo "   请检查 clash-setup 目录是否完整（软链: $(readlink -f "/data/cheng/tools/clash-setup" 2>/dev/null)）"
   read -rp "按回车关闭"
   exit 1
 fi
 
-bash "$HOME/clash-setup/$SCRIPT"
+bash "/data/cheng/tools/clash-setup/$SCRIPT"
 rc=$?
 echo
 if [ $rc -ne 0 ]; then

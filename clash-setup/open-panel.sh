@@ -3,7 +3,7 @@
 # 双保险：① URL 参数 ?hostname=&port=&secret= 交给 metacubexd 自动登录；
 #         ② ui/config.js 的 window.metacubexd.endpoint 注入接口（前端注册本机后端）。
 # 2026-12-22 起 ui/ 已统一为官方版；定制版 v1.273.0 已淘汰且本地无回退包（原备份已入回收站）
-SECRET=""; [ -f "$HOME/clash-setup/api.secret" ] && SECRET=$(cat "$HOME/clash-setup/api.secret")
+SECRET=""; [ -f "/data/cheng/tools/clash-setup/api.secret" ] && SECRET=$(cat "/data/cheng/tools/clash-setup/api.secret")
 
 # 兜底同步：secret 若与 api.secret 不一致（订阅更新/换配置后），自动改正，避免 401 → 后端不可达。
 # 用 python 字面替换（sed 遇 & # \ 会被吞或报错），且空 secret 直接跳过以免反向清空配置。

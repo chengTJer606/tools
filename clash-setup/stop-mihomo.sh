@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 停止 mihomo（flock 防并发、写主动停止标记[看门狗据此不自动拉起]、恢复系统直连）
-PIDF="$HOME/clash-setup/mihomo.pid"
+PIDF="/data/cheng/tools/clash-setup/mihomo.pid"
 STOPMARK="$HOME/.config/mihomo/.user-stopped"
 stopped=0
 

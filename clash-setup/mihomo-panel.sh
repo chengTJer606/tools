@@ -8,7 +8,7 @@
 #   4) 每次操作自动写入历史日志 panel-history.log（含执行结果状态快照），
 #      排查问题时可供 AI / 人工回溯每一次操作。
 set -u
-DIR="$HOME/clash-setup"
+DIR="/data/cheng/tools/clash-setup"
 LOG="$DIR/mihomo.log"
 HLOG="$DIR/panel-history.log"
 TITLE="mihomo 控制面板"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 开机自启 mihomo + 节点通才设系统代理（避免节点不通时桌面走代理崩溃）
-BIN="$HOME/.local/bin/mihomo"; DIR="$HOME/.config/mihomo"; LOG="$HOME/clash-setup/mihomo.log"; PIDF="$HOME/clash-setup/mihomo.pid"
+BIN="$HOME/.local/bin/mihomo"; DIR="$HOME/.config/mihomo"; LOG="/data/cheng/tools/clash-setup/mihomo.log"; PIDF="/data/cheng/tools/clash-setup/mihomo.pid"
 STOPMARK="$DIR/.user-stopped"
 [ -x "$BIN" ] || exit 1
 
@@ -50,5 +50,5 @@ if [ "$ok" = "1" ]; then
   gsettings set org.gnome.system.proxy ignore-hosts "['localhost','127.0.0.0/8','::1','10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','*.10086.cn']"
 else
   # 首轮不通 → 后台持续补设（约10分钟），节点一旦连通自动设上系统代理
-  nohup bash "$HOME/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
+  nohup bash "/data/cheng/tools/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
 fi

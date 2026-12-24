@@ -7,8 +7,8 @@
 # 4) mihomo 在跑但节点连续 5 个周期(约2.5分钟)不可达 → 自动降级直连（恢复可达后自动补设）
 BIN="$HOME/.local/bin/mihomo"
 DIR="$HOME/.config/mihomo"
-LOG="$HOME/clash-setup/mihomo.log"
-PIDF="$HOME/clash-setup/mihomo.pid"
+LOG="/data/cheng/tools/clash-setup/mihomo.log"
+PIDF="/data/cheng/tools/clash-setup/mihomo.pid"
 STOPMARK="$DIR/.user-stopped"
 FAILCNT="${XDG_RUNTIME_DIR:-/tmp}/mihomo-node-fail.count"
 

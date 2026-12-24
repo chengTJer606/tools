@@ -144,7 +144,7 @@ get_item_size() {
             # base + 数据盘两处 pkgs 缓存合计
             local total=0
             total=$((total + $(get_size_bytes "${HOME}/miniforge3/pkgs")))
-            [ -d /data/cheng/conda-pkgs ] && total=$((total + $(get_size_bytes /data/cheng/conda-pkgs)))
+            [ -d /data/conda/pkgs ] && total=$((total + $(get_size_bytes /data/conda/pkgs)))
             echo "$total"
             ;;
         *)

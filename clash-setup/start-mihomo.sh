@@ -2,8 +2,8 @@
 # 启动 mihomo（flock 防并发互杀、zenity 失败回退终端确认、节点检测+后台补设、清除主动停止标记）
 BIN="$HOME/.local/bin/mihomo"
 DIR="$HOME/.config/mihomo"
-LOG="$HOME/clash-setup/mihomo.log"
-PIDF="$HOME/clash-setup/mihomo.pid"
+LOG="/data/cheng/tools/clash-setup/mihomo.log"
+PIDF="/data/cheng/tools/clash-setup/mihomo.pid"
 STOPMARK="$DIR/.user-stopped"
 
 if [ ! -x "$BIN" ]; then echo "❌ 未找到 mihomo: $BIN"; read -rp "按回车关闭"; exit 1; fi
@@ -46,11 +46,11 @@ if pgrep -x mihomo >/dev/null 2>&1; then
       echo "检测到系统代理未设置，正在尝试补设..."
       c=$(curl -s --noproxy '' --max-time 6 --proxy http://127.0.0.1:7890 -o /dev/null -w "%{http_code}" https://www.google.com/generate_204 2>/dev/null)
       if [ "$c" = "204" ]; then
-        bash "$HOME/clash-setup/ensure-proxy.sh" 9>&-
+        bash "/data/cheng/tools/clash-setup/ensure-proxy.sh" 9>&-
         echo "✅ 已补设系统代理 127.0.0.1:7890"
       else
         echo "⚠️ 节点暂不通，已转入后台持续补设（看门狗每 30 秒也会兜底）"
-        nohup bash "$HOME/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
+        nohup bash "/data/cheng/tools/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
       fi
     else
       echo "系统代理正常（manual 127.0.0.1:7890）"
@@ -108,7 +108,7 @@ if pgrep -x mihomo >/dev/null 2>&1 && ss -tln "sport = :9090" 2>/dev/null | grep
   else
     echo "⚠️ 节点暂不通，已转入后台持续检测（约10分钟），连通后自动补设系统代理"
     echo "   另有看门狗每 30 秒自动巡检兜底，无需反复点启动"
-    nohup bash "$HOME/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
+    nohup bash "/data/cheng/tools/clash-setup/ensure-proxy.sh" >> "$LOG" 2>&1 9>&- 8>&- &
   fi
   echo "面板: 控制面板「2 代理管理 → 6 打开 Web 控制面板」（http://127.0.0.1:9090/ui/）"
   echo "停止: 控制面板「2 代理管理 → 3 停止」（自动恢复直连）"

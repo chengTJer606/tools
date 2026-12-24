@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 更新订阅：选订阅(可改名/加新) → 拉取 → 精简(节点域名独立解析) → 语义校验 → API热重载
 set -e
-LIST="$HOME/clash-setup/subs.list"
+LIST="/data/cheng/tools/clash-setup/subs.list"
 SUB_URL=""; SUB_NAME=""
 
 # 更新锁：防止重复双击并发执行互相覆盖配置
@@ -18,7 +18,7 @@ node_ok() {
 }
 
 # 9090 API 认证（secret 在 ~/.config/mihomo/config.yaml 与 ~/clash-setup/api.secret）
-SECRET=""; [ -f "$HOME/clash-setup/api.secret" ] && SECRET=$(cat "$HOME/clash-setup/api.secret")
+SECRET=""; [ -f "/data/cheng/tools/clash-setup/api.secret" ] && SECRET=$(cat "/data/cheng/tools/clash-setup/api.secret")
 api() { curl -s --max-time 15 -H "Authorization: Bearer $SECRET" "$@"; }
 
 # 用户处于主动停止状态时不强拉起 mihomo
@@ -224,8 +224,8 @@ else
     echo "  ℹ️ mihomo 处于停止状态，跳过重启（下次启动自动使用新配置）"
   else
     echo "  热重载失败，尝试重启mihomo..."
-    bash "$HOME/clash-setup/stop-mihomo.sh" 2>/dev/null || true
-    sleep 1; bash "$HOME/clash-setup/start-mihomo.sh" 8>&- < /dev/null
+    bash "/data/cheng/tools/clash-setup/stop-mihomo.sh" 2>/dev/null || true
+    sleep 1; bash "/data/cheng/tools/clash-setup/start-mihomo.sh" 8>&- < /dev/null
   fi
 fi
 sleep 2

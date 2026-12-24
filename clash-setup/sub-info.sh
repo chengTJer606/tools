@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 查看订阅用量与套餐余额（支持多订阅，图形弹窗，不跳终端）
 # 订阅链接从 subs.list 读取（该文件含 token，已被 git 忽略，勿硬编码到本脚本）
-SUB_LIST="$HOME/clash-setup/subs.list"
+SUB_LIST="/data/cheng/tools/clash-setup/subs.list"
 
 PY=python3
 $PY -c "import yaml" 2>/dev/null || PY=/usr/bin/python3
