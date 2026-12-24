@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # run-in-terminal.sh —— 桌面双击专用包装器
 # 作用：执行指定脚本，无论成功失败都暂停窗口，确保用户能看到结果/报错
-# 用法（.desktop 的 Exec）：bash ~/clash-setup/run-in-terminal.sh <脚本名>
+# 用法（.desktop 的 Exec）：bash /data/cheng/tools/clash-setup/run-in-terminal.sh <脚本名>
 SCRIPT="$1"
 [ -z "$SCRIPT" ] && { echo "用法: run-in-terminal.sh <脚本名>"; read -rp "按回车关闭"; exit 1; }
 

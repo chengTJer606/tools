@@ -138,7 +138,7 @@ systemd-resolved 对所有域名间歇返回 SERVFAIL
 | 7 | **B-1/B-2 修复**（第六轮发现） | pull_up 后短路 exit 0（杜绝分支 2/2.5 叠加重复强杀）+ 拉起后有界等待（≤45s）节点就绪立即补设 | **崩溃演练：25 秒完全恢复**（fail-open→拉起→补设，日志干净 3 条） |
 | 8 | **B-3/C 级修复** | FAILCNT 迁 `${XDG_RUNTIME_DIR}` 私有目录；计数读取防非数字；停止态文案；文档旧入口引用 | 全部通过 |
 | 9 | **面板菜单方案A重排** | 常用1-4 / 订阅5-7 / 诊断8-9 / 日志10-13，两套菜单编号一致，函数与 case 一一对应（审计 declare -F 实测） | 实跑通过 |
-| 10 | **旧快捷方式归档** | 5 个旧 .desktop 移入 `~/clash-setup/removed-shortcuts/`（git 跟踪，可恢复），脚本/文档内引用全部更新 | grep 零残留 |
+| 10 | **旧快捷方式归档** | 5 个旧 .desktop 移入 `/data/cheng/tools/clash-setup/removed-shortcuts/`（git 跟踪，可恢复），脚本/文档内引用全部更新 | grep 零残留 |
 
 ### 4.2 实施过程中的坑（AI 工具侧，记录备查）
 
@@ -188,7 +188,7 @@ systemd-resolved 对所有域名间歇返回 SERVFAIL
 **换任何公网 WiFi/热点/网线，什么都不用手动改。**
 
 - 钩子：`/etc/NetworkManager/dispatcher.d/90-mihomo-dns-autofix`（源码 `nm-dns-autofix.sh`，root 755）
-- 行为：任何 WiFi/有线 `up|dhcp4-change|reapply` 事件 → 自动把该连接 DNS 固定为 `223.5.5.5/119.29.29.29` 并立即生效，写日志到 `~/clash-setup/network-events.log`；已固定过的只记状态不重复操作；VPN/网桥/容器接口跳过。
+- 行为：任何 WiFi/有线 `up|dhcp4-change|reapply` 事件 → 自动把该连接 DNS 固定为 `223.5.5.5/119.29.29.29` 并立即生效，写日志到 `/data/cheng/tools/clash-setup/network-events.log`；已固定过的只记状态不重复操作；VPN/网桥/容器接口跳过。
 - 实测：故意取消 DNS 固定 → 3 秒内自动恢复并写日志；重复触发不重复操作；网络零扰动。
 - 各组件换网行为：mihomo 不受影响（只听 127.0.0.1）；系统代理不受影响（桌面级设置）；DNS 自动适配；湛卢直连恢复 + FallbackDNS 兜底。
 - 唯一例外：企业内网必须用内网 DNS 时，把该连接 `ipv4.ignore-auto-dns` 改回 `no`，或把连接名写进钩子 `EXCLUDE` 变量。
@@ -217,7 +217,7 @@ systemd-resolved 对所有域名间歇返回 SERVFAIL
 
 - 面板是**调度器**：所有功能 `bash` 调用 clash-setup 现有脚本，零复制逻辑、零修改现有脚本。
 - 显示层降级：有 whiptail 用图形菜单，无则自动降级纯文本菜单。
-- **操作历史可追溯**：每次操作写入 `~/clash-setup/panel-history.log`（格式：时间 | 操作 | 结果快照），排查历史问题时直接让 AI 读这个文件。
+- **操作历史可追溯**：每次操作写入 `/data/cheng/tools/clash-setup/panel-history.log`（格式：时间 | 操作 | 结果快照），排查历史问题时直接让 AI 读这个文件。
 
 ### 7.3 面板战绩
 
@@ -227,7 +227,7 @@ systemd-resolved 对所有域名间歇返回 SERVFAIL
 
 ### 8.1 桌面快捷方式 = 薄启动器（已于 11-10 归档）
 
-旧 5 个 `mihomo-*.desktop` 每个只有几行，`Exec` 直接 `bash` 调用 `~/clash-setup/` 里的脚本；**真正的功能全在脚本里**。现已全部移入 `~/clash-setup/removed-shortcuts/`（git 跟踪，想恢复移回桌面即可），桌面只保留「mihomo-控制面板」一个入口，面板是旧快捷方式的严格超集：
+旧 5 个 `mihomo-*.desktop` 每个只有几行，`Exec` 直接 `bash` 调用 `/data/cheng/tools/clash-setup/` 里的脚本；**真正的功能全在脚本里**。现已全部移入 `/data/cheng/tools/clash-setup/removed-shortcuts/`（git 跟踪，想恢复移回桌面即可），桌面只保留「mihomo-控制面板」一个入口，面板是旧快捷方式的严格超集：
 
 | 旧快捷方式（已归档） | 面板对应 |
 |---|---|
@@ -239,10 +239,10 @@ systemd-resolved 对所有域名间歇返回 SERVFAIL
 
 ### 8.2 git / GitHub 同步状态（2026-11-10 确认）
 
-- 仓库：`~/clash-setup`（符号链接进 `/data/cheng/my-tools`），远程 `github.com/chengTJer606/my-tools.git`
+- 仓库：`/data/cheng/tools/clash-setup`（符号链接进 `/data/cheng/tools`），远程 `github.com/chengTJer606/my-tools.git`
 - **`cheng` 与 `main` 分支均已同步至最新提交 `a58d2de`**（第六轮加固+审计修复）。
 - 安全核查：全历史无 token/密钥入库；api.secret 已加入 .gitignore；敏感文件 600。
-- 本报告同步存放于 `~/clash-setup/kylin网络代理故障问题排查.md`（即 my-tools 内），桌面副本为日常查阅入口。
+- 本报告同步存放于 `/data/cheng/tools/clash-setup/kylin网络代理故障问题排查.md`（即 my-tools 内），桌面副本为日常查阅入口。
 
 ---
 
@@ -298,7 +298,7 @@ systemd-resolved 对所有域名间歇返回 SERVFAIL
 2. 要走代理：菜单 2 启动；要直连：菜单 4 停止；怀疑卡了：菜单 3 重启。
 3. 订阅到期/节点变差：菜单 5 更新订阅（自动校验+回滚，坏了自动恢复）。
 4. **不用管 360**：保持"使用系统代理"，开关代理不需要重启浏览器。
-5. 排查历史：菜单 13 操作历史 / 菜单 12 网络事件 / 让 AI 读 `~/clash-setup/panel-history.log`。
+5. 排查历史：菜单 13 操作历史 / 菜单 12 网络事件 / 让 AI 读 `/data/cheng/tools/clash-setup/panel-history.log`。
 
 ## 十三、30 秒自查
 
@@ -312,7 +312,7 @@ curl -s -o /dev/null -w "%{http_code}\n" --max-time 6 https://www.baidu.com
 - **都挂** → `resolvectl query www.baidu.com` 看 SERVFAIL；系统 DNS 问题（换网后钩子一般 3s 内自动修）。
 - **代理挂、直连通** → 面板停止再启动；看门狗 30s 内也会自动修。
 - **代理通、直连挂（湛卢报错）** → 系统 DNS 问题，代理无恙。
-- 想看日志：`tail -50 ~/clash-setup/mihomo.log`；手动补代理：`bash ~/clash-setup/ensure-proxy.sh`。
+- 想看日志：`tail -50 /data/cheng/tools/clash-setup/mihomo.log`；手动补代理：`bash /data/cheng/tools/clash-setup/ensure-proxy.sh`。
 
 ## 十四、面板菜单（方案A已执行，2026-11-10）
 

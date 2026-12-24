@@ -17,7 +17,7 @@ node_ok() {
   [ "$(curl -s --noproxy '' --max-time 8 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}' https://www.google.com/generate_204 2>/dev/null)" = "204" ]
 }
 
-# 9090 API 认证（secret 在 ~/.config/mihomo/config.yaml 与 ~/clash-setup/api.secret）
+# 9090 API 认证（secret 在 ~/.config/mihomo/config.yaml 与 /data/cheng/tools/clash-setup/api.secret）
 SECRET=""; [ -f "/data/cheng/tools/clash-setup/api.secret" ] && SECRET=$(cat "/data/cheng/tools/clash-setup/api.secret")
 api() { curl -s --max-time 15 -H "Authorization: Bearer $SECRET" "$@"; }
 
@@ -239,7 +239,7 @@ if [ "$STOPPED" != "1" ] && ! node_ok; then
       cp -f "$PREV_CFG" "$HOME/.config/mihomo/config.yaml"; chmod 600 "$HOME/.config/mihomo/config.yaml"
       api -X PUT 'http://127.0.0.1:9090/configs?force=true' -H 'Content-Type: application/json' -d '{}' >/dev/null 2>&1 || true
       sleep 2
-      node_ok && echo "  ✅ 已回滚，代理恢复可用" || echo "  ❌ 回滚后仍不通，请检查节点/网络，或 bash ~/clash-setup/start-mihomo.sh 重启"
+      node_ok && echo "  ✅ 已回滚，代理恢复可用" || echo "  ❌ 回滚后仍不通，请检查节点/网络，或 bash /data/cheng/tools/clash-setup/start-mihomo.sh 重启"
     else
       echo "  ⚠️ 无可用回滚快照，请手动检查"
     fi
@@ -252,5 +252,5 @@ else
   echo "  ✅ 代理实测连通（google generate_204 = 204）"
 fi
 echo "✅ 完成。控制面板「2 代理管理 → 6 打开 Web 控制面板」选节点"
-echo "查看用量: 控制面板「2 代理管理 → 5 查看订阅用量」，或 bash ~/clash-setup/sub-info.sh"
-echo "管理订阅名称: 编辑 ~/clash-setup/subs.list"
+echo "查看用量: 控制面板「2 代理管理 → 5 查看订阅用量」，或 bash /data/cheng/tools/clash-setup/sub-info.sh"
+echo "管理订阅名称: 编辑 /data/cheng/tools/clash-setup/subs.list"

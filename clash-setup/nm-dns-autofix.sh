@@ -3,14 +3,14 @@
 # 作用：任何 WiFi/有线网络上线时，自动把该连接的 DNS 固定为公共 DNS，
 #       不再依赖路由器/热点的 DNS 转发（历史故障根源）。
 # 安装位置：/etc/NetworkManager/dispatcher.d/90-mihomo-dns-autofix (root:root 755)
-# 源文件：~/clash-setup/nm-dns-autofix.sh（git 跟踪，重装时复制过去即可）
+# 源文件：/data/cheng/tools/clash-setup/nm-dns-autofix.sh（git 跟踪，重装时复制过去即可）
 #
-# 日志：/home/huawei/clash-setup/network-events.log（面板菜单可查看）
+# 日志：/data/cheng/tools/clash-setup/network-events.log（面板菜单可查看）
 # 注意：VPN/网桥/容器接口不处理；企业内网若需解析内网域名，手动把该连接
 #       ipv4.ignore-auto-dns 改回 no 即可（本脚本只处理"从未固定过"的连接，
 #       用户手动改过的会被再次自动固定——如需排除某连接，在下面 EXCLUDE 里加名字）。
 
-LOG=/home/huawei/clash-setup/network-events.log
+LOG=/data/cheng/tools/clash-setup/network-events.log
 EXCLUDE=""   # 例："公司内网VPN|访客网络"
 
 IFACE="$1"; ACTION="$2"
