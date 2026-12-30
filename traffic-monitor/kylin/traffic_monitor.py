@@ -442,15 +442,31 @@ class Widget(tk.Tk):
         if self._tip is not None:
             return
         t = self.sampler.today
-        text = (f"今日流量  {t['date']}\n"
-                f"上传: {fmt_bytes(t['up'])}\n"
-                f"下载: {fmt_bytes(t['down'])}\n"
-                f"合计: {fmt_bytes(t['up'] + t['down'])}")
+        lines = [
+            f"今日流量  {t['date']}",
+            f"上传: {fmt_bytes(t['up'])}",
+            f"下载: {fmt_bytes(t['down'])}",
+            f"合计: {fmt_bytes(t['up'] + t['down'])}",
+        ]
+        font = self._pil_font
+        pad_x, pad_y, gap = 10, 8, 3
+        ascent, descent = font.getmetrics()
+        line_h = ascent + descent
+        width = max(int(font.getlength(s)) for s in lines) + pad_x * 2
+        height = pad_y * 2 + line_h * len(lines) + gap * (len(lines) - 1)
+        img = Image.new("RGB", (width, height), (28, 36, 48))
+        draw = ImageDraw.Draw(img)
+        color = hex_to_rgb(self.skin.colors.get("cpu", "#bfdfff"))
+        y0 = pad_y
+        for s in lines:
+            draw.text((pad_x, y0), s, font=font, fill=color)
+            y0 += line_h + gap
         tip = tk.Toplevel(self)
         tip.overrideredirect(True)
         tip.attributes("-topmost", True)
-        tk.Label(tip, text=text, bg="#1c2430", fg="#e0e0e0", padx=8, pady=5,
-                 justify="left", font=("Noto Sans CJK SC", 9)).pack()
+        self._tip_photo = ImageTk.PhotoImage(img)
+        tk.Label(tip, image=self._tip_photo, bd=0, highlightthickness=0,
+                 bg="#1c2430").pack()
         tip.update_idletasks()
         th = tip.winfo_reqheight()
         wa_x, wa_y, wa_w, wa_h = workarea()
