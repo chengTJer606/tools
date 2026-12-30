@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.1
+Name=视频转音频
+Name[zh_CN]=视频转音频
+GenericName=Video to Audio Converter
+Comment=批量提取视频音轨：智能无损复制（秒级），或转 MP3/AAC，多核并行
+Exec=bash -c "/data/cheng/tools/video2audio/kylin/启动.sh"
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=video;audio;mp3;ffmpeg;zhanlu;
+StartupNotify=false
