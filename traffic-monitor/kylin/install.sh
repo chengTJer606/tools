@@ -9,8 +9,8 @@ mkdir -p "$DESKTOP_DIR" "$HOME/.config/autostart"
 cat > "$DESKTOP_DIR/traffic-monitor.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=流量管理
-Name[zh_CN]=流量管理
+Name=内存管理
+Name[zh_CN]=内存管理
 Comment=TrafficMonitor 风格桌面监控挂件
 Exec=$PY $DIR/traffic_monitor.py
 Terminal=false
@@ -23,11 +23,11 @@ chmod +x "$DESKTOP_DIR/traffic-monitor.desktop"
 cat > "$HOME/.config/autostart/traffic-monitor.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=流量挂件
+Name=内存管理
 Exec=$PY $DIR/traffic_monitor.py
 Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
 
-echo "已安装桌面图标（流量管理）与开机自启"
+echo "已安装桌面图标（内存管理）与开机自启"
 echo "如需显示硬盘温度，请执行：pkexec bash $DIR/root-helper/install-root.sh"

@@ -1,4 +1,4 @@
-# traffic-monitor · 流量管理
+# traffic-monitor · 内存管理
 
 TrafficMonitor 风格的桌面监控挂件：内存 / CPU / 网速 / 各硬件温度常驻桌面，皮肤格式兼容 TrafficMonitor（直接加载 skin.xml + 背景图）。
 
@@ -15,7 +15,7 @@ TrafficMonitor 风格的桌面监控挂件：内存 / CPU / 网速 / 各硬件�
 ## 快速开始（麒麟）
 
 ```bash
-bash kylin/install.sh                 # 装桌面图标（流量管理）+ 开机自启
+bash kylin/install.sh                 # 装桌面图标（内存管理）+ 开机自启
 pkexec bash kylin/root-helper/install-root.sh   # 可选：root 小服务，补 UFS 硬盘温度
 ```
 

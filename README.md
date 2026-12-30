@@ -13,7 +13,7 @@
 | [`mosaic/`](mosaic/) | 文档图片工具 | 跨平台 | docx 图片提取/合成（import/export docx images、mosaic） |
 | [`baidu-netdisk-mcp/`](baidu-netdisk-mcp/) | 百度网盘 MCP 工具集 | 跨平台 | 官方 MCP 实战手册（REST 端点/性能/坑）+ 重复文件扫描分析脚本 |
 | [`tencent-docs-download/`](tencent-docs-download/) | 腾讯文档批量下载 | 跨平台 | 云端文档批量导出，断点续传、API 限流管理、失败重试 |
-| [`traffic-monitor/`](traffic-monitor/) | 流量管理 | 麒麟 + Win | TrafficMonitor 风格桌面监控挂件（内存/CPU/网速/硬件温度），皮肤兼容，右键/拖动/历史流量；Win 为原版源码 |
+| [`traffic-monitor/`](traffic-monitor/) | 内存管理 | 麒麟 + Win | TrafficMonitor 风格桌面监控挂件（内存/CPU/网速/硬件温度），皮肤兼容，右键/拖动/历史流量；Win 为原版源码 |
 
 各目录内的 README 是该工具的详细文档。
 

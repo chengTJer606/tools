@@ -682,7 +682,7 @@ class Widget(tk.Tk):
         if self._autostart_var.get():
             with open(AUTOSTART, "w") as f:
                 f.write("[Desktop Entry]\nType=Application\nName=Traffic Widget\n"
-                        f"Name[zh_CN]=流量挂件\nExec=/home/huawei/.local/bin/python3 "
+                        f"Name[zh_CN]=内存管理\nExec=/home/huawei/.local/bin/python3 "
                         f"{os.path.abspath(__file__)}\nTerminal=false\n"
                         "X-GNOME-Autostart-enabled=true\n")
         elif os.path.exists(AUTOSTART):
@@ -915,7 +915,7 @@ class Widget(tk.Tk):
                 if not os.path.exists(AUTOSTART):
                     with open(AUTOSTART, "w") as f:
                         f.write("[Desktop Entry]\nType=Application\nName=Traffic Widget\n"
-                                f"Name[zh_CN]=流量挂件\nExec=/home/huawei/.local/bin/python3 "
+                                f"Name[zh_CN]=内存管理\nExec=/home/huawei/.local/bin/python3 "
                                 f"{os.path.abspath(__file__)}\nTerminal=false\n"
                                 "X-GNOME-Autostart-enabled=true\n")
             elif os.path.exists(AUTOSTART):

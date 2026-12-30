@@ -1,4 +1,4 @@
-# traffic-monitor · 麒麟版（流量管理 / 流量挂件）
+# traffic-monitor · 麒麟版（内存管理）
 
 TrafficMonitor 风格桌面监控挂件，本机适配（华为擎云 L410 / 麒麟 990 / 银河麒麟 V10 SP1 / UKUI Wayland）。
 
@@ -12,7 +12,7 @@ TrafficMonitor 风格桌面监控挂件，本机适配（华为擎云 L410 / 麒
 
 ```bash
 /home/huawei/.local/bin/python3 traffic_monitor.py     # 直接运行（单实例保护）
-bash install.sh                                # 安装桌面图标「流量管理」+ 开机自启
+bash install.sh                                # 安装桌面图标「内存管理」+ 开机自启
 pkexec bash root-helper/install-root.sh        # 可选：root 小服务，补 UFS 硬盘温度
 ```
 
