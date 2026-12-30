@@ -1,0 +1,7 @@
+[Unit]
+Description=traffic hardware helper (UFS temp / GPU freq)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=__HELPER__

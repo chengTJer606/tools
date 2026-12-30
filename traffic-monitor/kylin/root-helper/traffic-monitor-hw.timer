@@ -1,0 +1,10 @@
+[Unit]
+Description=traffic hardware helper timer
+
+[Timer]
+OnBootSec=5
+OnUnitActiveSec=2
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
