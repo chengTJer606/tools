@@ -516,7 +516,7 @@ class Widget(tk.Tk):
             f"上传: {fmt_bytes(t['up'])}",
             f"下载: {fmt_bytes(t['down'])}",
             f"合计: {fmt_bytes(t['up'] + t['down'])}",
-            f"显卡: {d['gpu']}%" if d.get("gpu") is not None else "显卡: --",
+            f"显卡/GPU: {d['gpu']}%" if d.get("gpu") is not None else "显卡/GPU: --",
             f"Swap: {fmt_bytes(sd['used'])} / {fmt_bytes(sd['total'])}"
             + ("（zram 压缩内存）" if zram else ""),
         ]

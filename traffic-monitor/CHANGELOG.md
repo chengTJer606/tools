@@ -7,6 +7,7 @@
 - 其他健壮性：`_mem()` clamp；`list_skins()` 未定义的 `DEFAULT_SKIN`；UFS 温度脏值校验；`daily.json`/`history.json` 写盘节流到 10 秒（退出/跨天强制落盘）、跨天先归档昨天、history 保留 365 天
 - 全屏检测改走 UKUI/KWin D-Bus `org.ukui.KWin.haveFullScreenWindow`（覆盖 Wayland 原生窗口），失败回退 xprop，并节流到 2 秒，避免每秒拉起 2 个 xprop 进程
 - **显卡位接上真实 GPU 利用率**：Mali `gpu_scene_aware/utilisation`（0-100，无需 root）；新增「显卡位显示」设置，可一键切换为 **Swap 占用%**；悬停提示补 GPU 利用率与 Swap 用量/总量（zram 标注）
+- 悬停提示的显卡行标注为「显卡/GPU」，明确该项是 GPU 利用率而非 CPU
 - 文档同步：README 修正"Mali 无利用率接口"的过时描述，补充 CPU/内存/Swap 口径与 systemd 托管方式
 
 ## 2026-12-30
