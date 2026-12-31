@@ -8,6 +8,7 @@
 - 全屏检测改走 UKUI/KWin D-Bus `org.ukui.KWin.haveFullScreenWindow`（覆盖 Wayland 原生窗口），失败回退 xprop，并节流到 2 秒，避免每秒拉起 2 个 xprop 进程
 - **显卡位接上真实 GPU 利用率**：Mali `gpu_scene_aware/utilisation`（0-100，无需 root）；新增「显卡位显示」设置，可一键切换为 **Swap 占用%**；悬停提示补 GPU 利用率与 Swap 用量/总量（zram 标注）
 - 悬停提示的显卡行标注为「显卡/GPU」，明确该项是 GPU 利用率而非 CPU
+- 悬停提示改三行两列紧凑排版：首行今日流量合计，上传/下载在左列，显卡/GPU 与 Swap 在右列按固定列起点绘制保证左对齐；Swap 用量与总量同单位时合并显示（`2.10 / 9.95 GB`）
 - 文档同步：README 修正"Mali 无利用率接口"的过时描述，补充 CPU/内存/Swap 口径与 systemd 托管方式
 
 ## 2026-12-30

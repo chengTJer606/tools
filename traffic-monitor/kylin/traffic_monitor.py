@@ -459,6 +459,16 @@ def fmt_bytes(n):
         v /= 1024
 
 
+def fmt_swap_range(used, total):
+    """用量与总量同单位时共用一个单位：1.98 / 9.95 GB"""
+    a, b = fmt_bytes(used), fmt_bytes(total)
+    av, au = a.rsplit(" ", 1)
+    bv, bu = b.rsplit(" ", 1)
+    if au == bu and au != "B":
+        return f"{av} / {b}"
+    return f"{a} / {b}"
+
+
 class Widget(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -506,32 +516,32 @@ class Widget(tk.Tk):
         t = self.sampler.today
         d = self.sampler.data
         sd = self.sampler.swap_detail
-        try:
-            with open("/proc/swaps") as f:
-                zram = "/dev/zram" in f.read()
-        except OSError:
-            zram = False
-        lines = [
-            f"今日流量  {t['date']}",
-            f"上传: {fmt_bytes(t['up'])}",
-            f"下载: {fmt_bytes(t['down'])}",
-            f"合计: {fmt_bytes(t['up'] + t['down'])}",
-            f"显卡/GPU: {d['gpu']}%" if d.get("gpu") is not None else "显卡/GPU: --",
-            f"Swap: {fmt_bytes(sd['used'])} / {fmt_bytes(sd['total'])}"
-            + ("（zram 压缩内存）" if zram else ""),
+        gpu = f"{d['gpu']}%" if d.get("gpu") is not None else "--"
+        # 两列布局：左列流量，右列显卡/Swap；右列统一从 col_x 起画，保证左侧对齐
+        rows = [
+            (f"今日流量: {fmt_bytes(t['up'] + t['down'])}", None),
+            (f"上传: {fmt_bytes(t['up'])}", f"显卡/GPU: {gpu}"),
+            (f"下载: {fmt_bytes(t['down'])}", f"Swap: {fmt_swap_range(sd['used'], sd['total'])}"),
         ]
         font = self._pil_font
         pad_x, pad_y, gap = 10, 8, 3
         ascent, descent = font.getmetrics()
         line_h = ascent + descent
-        width = max(int(font.getlength(s)) for s in lines) + pad_x * 2
-        height = pad_y * 2 + line_h * len(lines) + gap * (len(lines) - 1)
+        col_gap = max(12, round(font.getlength("  ")))
+        col_x = pad_x + max(int(font.getlength(left)) for left, right in rows if right) + col_gap
+        width = max(
+            [pad_x + int(font.getlength(left)) for left, right in rows if right is None]
+            + [col_x + int(font.getlength(right)) for _, right in rows if right]
+        ) + pad_x
+        height = pad_y * 2 + line_h * len(rows) + gap * (len(rows) - 1)
         img = Image.new("RGB", (width, height), (28, 36, 48))
         draw = ImageDraw.Draw(img)
         color = hex_to_rgb(self.skin.colors.get("cpu", "#bfdfff"))
         y0 = pad_y
-        for s in lines:
-            draw.text((pad_x, y0), s, font=font, fill=color)
+        for left, right in rows:
+            draw.text((pad_x, y0), left, font=font, fill=color)
+            if right:
+                draw.text((col_x, y0), right, font=font, fill=color)
             y0 += line_h + gap
         tip = tk.Toplevel(self)
         tip.overrideredirect(True)
