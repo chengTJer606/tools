@@ -21,6 +21,8 @@ SETTINGS = os.path.join(BASE, "settings.ini")
 DAILY = os.path.join(BASE, "daily.json")
 HISTORY = os.path.join(BASE, "history.json")
 HW_FILE = "/run/traffic-monitor/hwdata"
+GPU_UTIL_FILE = ("/sys/class/misc/mali0/device/devfreq/gpufreq/"
+                 "gpu_scene_aware/utilisation")
 LOCK_FILE = "/tmp/traffic-monitor.lock"
 AUTOSTART = os.path.expanduser("~/.config/autostart/traffic-monitor.desktop")
 
@@ -50,7 +52,7 @@ DEFAULTS = {
     "swap_up_down": "0", "unit": "byte", "speed_short": "1",
     "hide_unit": "0", "hide_percent": "0", "separate_space": "1",
     "double_click": "taskmgr", "fullscreen_hide": "0",
-    "nic": "auto",
+    "nic": "auto", "gpu_slot": "gpu",
     "notify_enable": "0", "notify_memory": "80", "notify_cpu": "90", "notify_temp": "80",
 }
 
@@ -136,6 +138,18 @@ def workarea():
 
 
 def is_fullscreen():
+    """优先问 UKUI/KWin 合成器自己，Wayland 原生窗口也能覆盖；
+    D-Bus 不可用时回退 X11 属性（xprop 在 Wayland 下只看得到 Xwayland 窗口）。"""
+    try:
+        out = subprocess.run(
+            ["gdbus", "call", "--session", "--dest", "org.ukui.KWin",
+             "--object-path", "/KWin",
+             "--method", "org.ukui.KWin.haveFullScreenWindow"],
+            capture_output=True, text=True, timeout=2).stdout.strip()
+        if out.startswith("(true") or out.startswith("(false"):
+            return out.startswith("(true")
+    except (OSError, subprocess.SubprocessError):
+        pass
     try:
         aw = subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"],
                             capture_output=True, text=True, timeout=2).stdout
@@ -161,7 +175,7 @@ def list_skins():
         return [d for d in sorted(os.listdir(SKINS_DIR))
                 if os.path.exists(os.path.join(SKINS_DIR, d, "skin.xml"))]
     except OSError:
-        return [DEFAULT_SKIN]
+        return [DEFAULTS["skin"]]
 
 
 def load_pil_font(px):
@@ -219,8 +233,10 @@ class Sampler(threading.Thread):
         super().__init__(daemon=True)
         self.cfg = cfg
         self.data = {"up": 0.0, "down": 0.0, "cpu": 0, "memory": 0, "gpu": None,
+                     "swap": 0,
                      "cpu_temperature": None, "gpu_temperature": None,
                      "hdd_temperature": None, "main_board_temperature": None}
+        self.swap_detail = {"used": 0, "total": 0, "zram": False}
         self.today = {"date": time.strftime("%Y-%m-%d"), "up": 0, "down": 0}
         self.history = {}
         self._load_today()
@@ -246,12 +262,21 @@ class Sampler(threading.Thread):
         except Exception:
             pass
 
-    def _save_today(self):
+    def _save_today(self, force=False):
+        # 每秒写两个 JSON 对 UFS 是白白损耗，节流到 10 秒；跨天/退出强制落盘
+        now = time.monotonic()
+        if not force and now - getattr(self, "_last_save", 0.0) < 10:
+            return
+        self._last_save = now
         try:
             with open(DAILY, "w") as f:
                 json.dump(self.today, f)
             self.history[self.today["date"]] = {
                 "up": self.today["up"], "down": self.today["down"]}
+            # 历史只保留一年，避免 history.json 无限增长
+            if len(self.history) > 365:
+                for k in sorted(self.history)[:-365]:
+                    del self.history[k]
             with open(HISTORY, "w") as f:
                 json.dump(self.history, f)
         except Exception:
@@ -301,6 +326,7 @@ class Sampler(threading.Thread):
             time.sleep(max(0.5, self.cfg.get_float("refresh") or 1.0))
             now = time.strftime("%Y-%m-%d")
             if now != self.today["date"]:
+                self._save_today(force=True)   # 先把昨天最后一次增量归档
                 self.today = {"date": now, "up": 0, "down": 0}
             rx, tx, nic = self._net()
             dt = time.monotonic() - self._last_t
@@ -315,42 +341,78 @@ class Sampler(threading.Thread):
                 rx0, tx0 = rx, tx
             self._last_t = time.monotonic()
             self.data["cpu"] = self._cpu()
-            self.data["memory"] = self._mem()
+            mi = self._read_meminfo()
+            self.data["memory"] = self._mem(mi)
+            self.data["swap"] = self._swap(mi)
+            self.data["gpu"] = self._gpu()
             for key, names in TEMP_MAP.items():
                 vals = [read_hwmon(n) for n in names]
                 vals = [v for v in vals if v is not None]
                 self.data[key] = max(vals) if vals else None
             hwd = self._read_hwdata()
-            self.data["hdd_temperature"] = hwd.get("ufs_temp")
+            ufs = hwd.get("ufs_temp")
+            # 传感器偶发脏值（原始毫度/读取失败）会让温度与阈值提醒失真
+            self.data["hdd_temperature"] = ufs if ufs is not None and 0 < ufs < 150 else None
 
     def _cpu(self):
         try:
             with open("/proc/stat") as f:
                 parts = [int(x) for x in f.readline().split()[1:]]
-        except (OSError, ValueError):
+        except (OSError, ValueError, IndexError):
             return self.data["cpu"]
-        idle = parts[3] + (parts[4] if len(parts) > 4 else 0)
-        total = sum(parts)
-        if self._cpu_last is not None:
-            d_total = total - self._cpu_last[0]
-            d_idle = idle - self._cpu_last[1]
-            if d_total > 0:
-                return round((d_total - d_idle) * 100 / d_total)
-        self._cpu_last = (total, idle)
-        return self.data["cpu"]
+        if len(parts) < 5:
+            return self.data["cpu"]
+        # Linux 语义：guest/guest_nice 已分别计入 user/nice，不能重复累加
+        idle = parts[3] + parts[4]        # idle + iowait
+        total = sum(parts[:8])            # user..steal，排除 guest/guest_nice
+        last = self._cpu_last
+        self._cpu_last = (total, idle)    # 每次采样都推进基线，才是「瞬时」占用率
+        if last is None:
+            return self.data["cpu"]
+        d_total = total - last[0]
+        d_idle = idle - last[1]
+        # CPU 热插拔 / 休眠唤醒会让 /proc/stat 聚合值回退，丢弃异常样本
+        if d_total <= 0 or d_idle < 0:
+            return self.data["cpu"]
+        return min(100, max(0, round((d_total - d_idle) * 100 / d_total)))
 
-    def _mem(self):
+    def _read_meminfo(self):
+        info = {}
         try:
-            info = {}
             with open("/proc/meminfo") as f:
                 for line in f:
                     k, v = line.split(":", 1)
                     info[k] = int(v.split()[0])
-            total = info.get("MemTotal", 1)
-            avail = info.get("MemAvailable", 0)
-            return round((total - avail) * 100 / total)
-        except Exception:
+        except (OSError, ValueError):
+            pass
+        return info
+
+    def _mem(self, info=None):
+        info = info if info is not None else self._read_meminfo()
+        total = info.get("MemTotal", 0)
+        avail = info.get("MemAvailable", 0)
+        if total <= 0:
             return self.data["memory"]
+        return min(100, max(0, round((total - avail) * 100 / total)))
+
+    def _swap(self, info=None):
+        info = info if info is not None else self._read_meminfo()
+        total = info.get("SwapTotal", 0)
+        used = max(0, total - info.get("SwapFree", 0))
+        self.swap_detail["used"] = used * 1024
+        self.swap_detail["total"] = total * 1024
+        if total <= 0:
+            return self.data["swap"]
+        return min(100, max(0, round(used * 100 / total)))
+
+    def _gpu(self):
+        # Mali devfreq 的 gpu_scene_aware governor 自己算的忙碌占比（0-100），无需 root
+        try:
+            with open(GPU_UTIL_FILE) as f:
+                v = int(f.read().strip())
+            return min(100, max(0, v)) if v >= 0 else None
+        except (OSError, ValueError):
+            return None
 
 
 def fmt_speed(bps, cfg):
@@ -442,11 +504,21 @@ class Widget(tk.Tk):
         if self._tip is not None:
             return
         t = self.sampler.today
+        d = self.sampler.data
+        sd = self.sampler.swap_detail
+        try:
+            with open("/proc/swaps") as f:
+                zram = "/dev/zram" in f.read()
+        except OSError:
+            zram = False
         lines = [
             f"今日流量  {t['date']}",
             f"上传: {fmt_bytes(t['up'])}",
             f"下载: {fmt_bytes(t['down'])}",
             f"合计: {fmt_bytes(t['up'] + t['down'])}",
+            f"显卡: {d['gpu']}%" if d.get("gpu") is not None else "显卡: --",
+            f"Swap: {fmt_bytes(sd['used'])} / {fmt_bytes(sd['total'])}"
+            + ("（zram 压缩内存）" if zram else ""),
         ]
         font = self._pil_font
         pad_x, pad_y, gap = 10, 8, 3
@@ -530,6 +602,8 @@ class Widget(tk.Tk):
         if custom:
             label = custom if custom.endswith(" ") else custom + " "
             return label
+        if key == "gpu" and self.cfg.get("gpu_slot") == "swap":
+            return "Swap: "
         label = self.skin.labels.get(key, "") or f"{ITEM_LABELS[key]}: "
         if not label.endswith(" "):
             label += " "
@@ -546,6 +620,8 @@ class Widget(tk.Tk):
         if key in ("cpu", "memory"):
             return fmt_percent(d[key], c)
         if key == "gpu":
+            if c.get("gpu_slot") == "swap":
+                return fmt_percent(d["swap"], c)
             return "--" if d.get("gpu") is None else fmt_percent(d["gpu"], c)
         return fmt_temp(d.get(key), c)
 
@@ -560,6 +636,11 @@ class Widget(tk.Tk):
                 over = d["memory"] > self.cfg.get_int("notify_memory")
             elif key == "cpu":
                 over = d["cpu"] > self.cfg.get_int("notify_cpu")
+            elif key == "gpu":
+                if self.cfg.get("gpu_slot") == "swap":
+                    over = d["swap"] > self.cfg.get_int("notify_memory")
+                else:
+                    over = d.get("gpu") is not None and d["gpu"] > self.cfg.get_int("notify_cpu")
             elif key.endswith("_temperature") and d.get(key) is not None:
                 over = d[key] > self.cfg.get_int("notify_temp")
             if over:
@@ -595,6 +676,11 @@ class Widget(tk.Tk):
                 self.deiconify()
                 self._hidden_fs = False
             return
+        # 节流到 2 秒一次，避免每次 tick 都拉起外部查询进程
+        now = time.monotonic()
+        if now - getattr(self, "_last_fs_check", 0.0) < 2:
+            return
+        self._last_fs_check = now
         fs = is_fullscreen()
         if fs and not self._hidden_fs:
             self.withdraw()
@@ -876,6 +962,12 @@ class Widget(tk.Tk):
         ttk.Spinbox(tf, from_=10, to=100, width=4, textvariable=n_cpu).pack(side="left", padx=(2, 8))
         ttk.Label(tf, text="温度°C").pack(side="left")
         ttk.Spinbox(tf, from_=30, to=120, width=4, textvariable=n_temp).pack(side="left", padx=(2, 0))
+        slot_var = tk.StringVar(
+            value="Swap 占用" if self.cfg.get("gpu_slot") == "swap" else "GPU 利用率")
+        ttk.Label(page_gen, text="显卡位显示").grid(row=7, column=0, sticky="w", **style_pad)
+        ttk.Combobox(page_gen, textvariable=slot_var,
+                     values=["GPU 利用率", "Swap 占用"],
+                     state="readonly", width=12).grid(row=7, column=1, sticky="w", **style_pad)
         nb.add(page_gen, text="常规")
 
         def apply():
@@ -897,6 +989,7 @@ class Widget(tk.Tk):
             self.cfg.set("double_click", "none" if dc_var.get() == "无" else "taskmgr")
             self.cfg.set("refresh", refresh_var.get())
             self.cfg.set("nic", nic_var.get())
+            self.cfg.set("gpu_slot", "swap" if slot_var.get() == "Swap 占用" else "gpu")
             self.cfg.set("notify_enable", "1" if notif_var.get() else "0")
             self.cfg.set("notify_memory", n_mem.get())
             self.cfg.set("notify_cpu", n_cpu.get())
@@ -953,6 +1046,7 @@ class Widget(tk.Tk):
 
     def _quit(self):
         self.cfg.save()
+        self.sampler._save_today(force=True)
         self.destroy()
 
 
